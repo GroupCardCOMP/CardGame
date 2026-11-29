@@ -3,10 +3,10 @@ package ui;
 import java.awt.Graphics;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
-import javax.imageio.ImageIO;
-import static utilz.Constants.UI.Buttons.*;
+
+import utilz.CardImages;
+import static utilz.Constants.UI.Buttons.B_HEIGHTS;
+import static utilz.Constants.UI.Buttons.B_WIDTHS;
 
 
 public class DisplayCollection {
@@ -15,6 +15,7 @@ public class DisplayCollection {
     private BufferedImage[] imgs;
     private boolean mouseOver, mousePressed;
     private Rectangle bounds;
+    private CardImages a = new CardImages();
 
     public DisplayCollection(int xPos, int yPos, int rowIndex) {
         this.xPos = xPos;
@@ -29,22 +30,12 @@ public class DisplayCollection {
     }
 
     private void loadImgs() {
-        imgs = new BufferedImage[21]; 
+        this.imgs = new BufferedImage[21]; 
         //get all card images
-        BufferedImage temp= null; 
-        try {
-            temp = ImageIO.read(new File("PROTYPE/res/back_of_card.png"));
-        } catch (IOException e) {
-            System.out.println("Error loading image: " + e.getMessage());
-        } 
+        BufferedImage temp = CardImages.GetSpriteAtlas(20);   
         imgs[20]= temp;
         for (int i = 0; i < 20; i++) {
-            String file = i+".png";
-            try {
-                temp = ImageIO.read(new File("PROTYPE/res/"+file));
-            } catch (IOException e) {
-                System.out.println("Error loading image: " + e.getMessage());
-            } 
+            temp = CardImages.GetSpriteAtlas(i);
             imgs[i] = temp;
         }
 
