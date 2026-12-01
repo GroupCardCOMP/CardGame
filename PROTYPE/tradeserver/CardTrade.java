@@ -1,17 +1,28 @@
 package tradeserver;
 
-import java.awt.*;
-import java.io.*;
-import java.lang.management.PlatformManagedObject;
-import java.net.*;
-import java.nio.file.*;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.net.ServerSocket;
+import java.net.Socket;
+
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+
 import main.UserAccounts;
-import java.util.List;
-import javax.swing.*;
 
 public class CardTrade extends JFrame {
     private String playerName;
-    //private String filePath;
     private int[] myCards = new int[20];
     private int[] dupes = new int[20];
     private String[] cardnames= new String[20];
@@ -35,15 +46,17 @@ public class CardTrade extends JFrame {
 
     public CardTrade(String playerName, int[] card, int[] dupes, boolean isHost, String hostIp, int port) {
         this.playerName = playerName;
-        //this.filePath = filePath;
         for(int i=0;i<20;i++){
             this.myCards[i]=card[i];
             this.dupes[i]=dupes[i];
         }
-        //this.myCards = loadCardsFromFile(filePath);
         
         for (int i=0; i<myCards.length;i++) {
-            cardnames[i] = "Card "+(i+1)+" Duplicates: "+dupes[i];
+            if (myCards[i]==0) {
+                cardnames[i]=null;
+                continue;
+            }
+            cardnames[i] = (i+1)+" Index, Duplicates: "+dupes[i];
         }
 
         setupGUI();
@@ -53,14 +66,13 @@ public class CardTrade extends JFrame {
     private void setupGUI() {
         setTitle("Card Trade Window - " + playerName);
         setSize(420, 260);
-        //setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null); // Centers the pop-up window
         setLayout(new GridLayout(5, 1, 10, 10));
 
         // 1. My Card Selection
         JPanel myPanel = new JPanel();
         myPanel.add(new JLabel("Your Cards:"));
-        myCardDropdown = new JComboBox<>(cardnames);/*myCards.toString()*/
+        myCardDropdown = new JComboBox<>(cardnames);
         myPanel.add(myCardDropdown);
         offerButton = new JButton("Offer Selected Card");
         myPanel.add(offerButton);
@@ -143,7 +155,27 @@ public class CardTrade extends JFrame {
         myCurrentOffer = myCardDropdown.getSelectedItem().toString();
         iAccepted = false;
         theyAccepted = false;
-
+        String cur;
+        if(myCurrentOffer.substring(1,2).equals(" ")) {
+            cur = myCurrentOffer.substring(0,1);
+        }
+        else {
+            cur = myCurrentOffer.substring(0,2);
+        }
+        int my = Integer.parseInt(cur);
+        my--;
+        int val = myCards[my];
+        if(val==0){
+            SwingUtilities.invokeLater(() -> {
+                JOptionPane.showMessageDialog(this,
+                        "Cannot trade card. Not enough.",
+                        "Trade Error",
+                        JOptionPane.ERROR_MESSAGE);
+                    updateStatus("Trade failed. You don't have the card you offered.");
+                });
+                iAccepted = false;
+                return;
+            }
         out.println("OFFER:" + myCurrentOffer);
         acceptButton.setEnabled(theirCurrentOffer != null);
         updateStatus("You offered: " + myCurrentOffer);
@@ -151,6 +183,25 @@ public class CardTrade extends JFrame {
 
     private void acceptTrade() {
         if (out == null) return;
+        String theirCur;
+        if(theirCurrentOffer.substring(1,2).equals(" ")) {
+            theirCur = theirCurrentOffer.substring(0,1);
+        }
+        else {
+            theirCur = theirCurrentOffer.substring(0,2);
+        }
+        int their = Integer.parseInt(theirCur);
+        if (dupes[their-1] >= 9) {
+            SwingUtilities.invokeLater(() -> {
+                JOptionPane.showMessageDialog(this,
+                        "Cannot accept trade. You already have the maximum number of duplicates for this card.",
+                        "Trade Error",
+                        JOptionPane.ERROR_MESSAGE);
+                updateStatus("Trade failed. You already have the maximum number of duplicates for this card.");
+            });
+            iAccepted = false;
+            return;
+        }
         iAccepted = true;
         acceptButton.setEnabled(false);
         out.println("ACCEPT");
@@ -164,36 +215,64 @@ public class CardTrade extends JFrame {
 
     private synchronized void checkTradeCompletion() throws IOException{
         if (iAccepted && theyAccepted) {
-            // Update local inventory list and save to text file
-            myCurrentOffer = myCurrentOffer.substring(6,7);
-            int my = Integer.parseInt(myCurrentOffer);
-            theirCurrentOffer = theirCurrentOffer.substring(6,7);
-            int their = Integer.parseInt(theirCurrentOffer);
-            if(myCurrentOffer != null){
-                
-            } else if(myCurrentOffer == null) {
-                throw new IOException("Could not be read");
+            if(myCurrentOffer.substring(1,2).equals(" ")) {
+                myCurrentOffer = myCurrentOffer.substring(0,1);
             }
-            
-            if(myCards[my]==0){
-                JOptionPane.showMessageDialog(null,"No card available. Trade unsucessful", "Card Capacity", JOptionPane.OK_OPTION);
+            else {
+                myCurrentOffer = myCurrentOffer.substring(0,2);
+            }
+            int my = Integer.parseInt(myCurrentOffer);
+            if(theirCurrentOffer.substring(1,2).equals(" ")) {
+                theirCurrentOffer = theirCurrentOffer.substring(0,1);
+            }
+            else {
+                theirCurrentOffer = theirCurrentOffer.substring(0,2);
+            }
+            int their = Integer.parseInt(theirCurrentOffer);
+            my--; //make sure it is for index not card
+            their--;
+            loadUserData();
+            int val = myCards[my];
+            if(val==0){
+                SwingUtilities.invokeLater(() -> {
+                    JOptionPane.showMessageDialog(this,
+                            "Trade Failed! You don't have the card you offered.",
+                            "Trade Error",
+                            JOptionPane.ERROR_MESSAGE);
+                    updateStatus("Trade failed. You don't have the card you offered.");
+                });
+                iAccepted = false;
+                theyAccepted = false;
                 return;
             }
-            else if(myCards[my]==1){
-                UserAccounts.updateCard(playerName, my, 0);
+            else if (dupes[my] > 0) {
+                dupes[my]--;
             }
-            else if(dupes[my]>0){
-                dupes[my]=dupes[my]--;
-                UserAccounts.updateCard(playerName, my, dupes[my]);
+            else {
+                myCards[my]--;
             }
 
-            if(myCards[their]==0){
-                UserAccounts.updateDuplicate(playerName, their, 1);
+            val = myCards[their];
+            if (val == 0) {
+                myCards[their] = 1;  
+            }
+            else if (val == 1 && dupes[their] < 9) {
+                dupes[their]++;  
             }
             else{
-                UserAccounts.updateDuplicate(playerName, their, 1);
+                SwingUtilities.invokeLater(() -> {
+                    JOptionPane.showMessageDialog(this,
+                            "Trade Failed! You already have the maximum number of duplicates for this card.",
+                            "Trade Error",
+                            JOptionPane.ERROR_MESSAGE);
+                    updateStatus("Trade failed. You already have the maximum number of duplicates for this card.");
+                });
+                iAccepted = false;
+                theyAccepted = false;
+                return;
             }
-            //saveCardsToFile(filePath, myCards);
+            UserAccounts.updateCards(playerName, myCards);  //updates cards
+            UserAccounts.updateDuplicates(playerName, dupes); //updates dupes
 
             SwingUtilities.invokeLater(() -> {
                 JOptionPane.showMessageDialog(this,
@@ -202,7 +281,7 @@ public class CardTrade extends JFrame {
                         JOptionPane.INFORMATION_MESSAGE);
 
                 // Reset UI for next trade
-                myCardDropdown.setModel(new DefaultComboBoxModel<>(cardnames));/*myCards*/
+                myCardDropdown.setModel(new DefaultComboBoxModel<>(cardnames));
                 myCurrentOffer = null;
                 theirCurrentOffer = null;
                 iAccepted = false;
@@ -213,24 +292,26 @@ public class CardTrade extends JFrame {
             });
         }
     }
-/* 
-    private List<String> loadCardsFromFile(String path) {
-        try {
-            return new ArrayList<>(Files.readAllLines(Paths.get(path)));
-        } catch (IOException e) {
-            JOptionPane.showMessageDialog(this, "Error reading file: " + path);
-            return new ArrayList<>();
+
+    public void loadUserData() throws IOException {
+        String loggedInUsername =
+            UserAccounts.getCurrentUser();
+
+        if (loggedInUsername == null) {
+            throw new IllegalStateException(
+                "No user is logged in."
+            );
         }
+        int[] UserCards =  
+            UserAccounts.getCards(loggedInUsername);
+
+        int[] UserDup =
+            UserAccounts.getDuplicates(loggedInUsername);
+        playerName = loggedInUsername;
+        myCards = UserCards;
+        dupes = UserDup;
     }
 
-    private void saveCardsToFile(String path, List<String> cards) {
-        try {
-            Files.write(Paths.get(path), cards);
-        } catch (IOException e) {
-            JOptionPane.showMessageDialog(this, "Error saving file: " + path);
-        }
-    }
-*/
     private void updateStatus(String text) {
         SwingUtilities.invokeLater(() -> statusLabel.setText("Status: " + text));
     }
