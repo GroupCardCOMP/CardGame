@@ -408,6 +408,8 @@ public class Playing extends State implements Statemethods {
     }
 
     public void startGame() {
+        resultRecorded = false;
+        nextButtonPressed = false;
         PlayerOneHealth = health;
         botHealth = health;
        resetAll();
