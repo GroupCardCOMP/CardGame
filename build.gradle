@@ -17,3 +17,11 @@ sourceSets {
         }
     }
 }
+tasks.named('compileJava') {
+    doLast {
+        copy {
+            from 'PROTYPE/res/
+            into "$buildDir/classes/java/main/res"
+        }
+    }
+}
