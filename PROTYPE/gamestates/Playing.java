@@ -336,8 +336,12 @@ public class Playing extends State implements Statemethods {
         BotClubs = 0;
         PlayerClubs = 0;
     }
-
+    private boolean resultRecorded;
     public void finishGame() {
+        if(resultRecorded) return;
+        resultRecorded = true;
+        String result = PlayerOneHealth > 0 && botHealth <= 0 ? "WIN" : botHealth > 0 ? "LOSS" : "DRAW";
+        try { main.MatchHistory.append(username, result); catch (IOException ex) { JOptionPane.showMessageDialog(null,"Could not save match history: " + ex.getMessage()); }
         if (PlayerOneHealth > 0 && botHealth <= 0) {
             try {
                 coins += winCoins;
