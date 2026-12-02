@@ -125,6 +125,8 @@ public class Menu extends State implements Statemethods {
             right - metrics.stringWidth(playerText),
             baseline
         );
+        
+        game.getOptions().drawProfileButton(g);  
     }
 
     @Override
