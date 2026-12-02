@@ -19,6 +19,11 @@ public class Game implements Runnable {
     private final int UPS_SET = 200;
 
     private Menu menu;
+    private final gamestates.Options options = new gamestates.Options();
+
+    public gamestates.Options getOptions() {
+        return options;
+    }
     private Login login;
     private Collection collection;
     private Playing playing;
@@ -86,6 +91,7 @@ public class Game implements Runnable {
                     break;
                 case OPTIONS:
                     // Update options state
+                    options.draw(g);
                     break;
                 case QUIT:
                     default:
