@@ -28,6 +28,8 @@ public class MouseInputs implements MouseListener, MouseMotionListener {
     @Override
     public void mousePressed(MouseEvent e) {
         switch (Gamestate.state) {
+            case OPTIONS: gamePanel.getGame().getOptions().press(e);
+                break;
             case LOGIN:
                 gamePanel.getGame().getLogin().mousePressed(e);
                 break;
@@ -56,6 +58,8 @@ public class MouseInputs implements MouseListener, MouseMotionListener {
     @Override
     public void mouseReleased(MouseEvent e) {
         switch (Gamestate.state) {
+            case OPTIONS: gamePanel.getGame().getOptions().click(e);
+                break;
             case LOGIN:
                 gamePanel.getGame().getLogin().mouseReleased(e);
                 break;
@@ -91,6 +95,7 @@ public class MouseInputs implements MouseListener, MouseMotionListener {
     @Override
     public void mouseExited(MouseEvent e) {
         // Handle mouse exit events
+        gamePanel.getGame().getOptions().clearMouse();
     }
 
     @Override
@@ -101,6 +106,8 @@ public class MouseInputs implements MouseListener, MouseMotionListener {
     @Override
     public void mouseMoved(MouseEvent e) {
         switch (Gamestate.state) {
+            case OPTIONS: gamePanel.getGame().getOptions().move(e);
+                break;
             case LOGIN:
                 gamePanel.getGame().getLogin().mouseMoved(e);
                 break;
