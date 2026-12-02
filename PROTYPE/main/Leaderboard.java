@@ -22,7 +22,7 @@ public final class Leaderboard {
         public final int rankingPoints;
 
         public Entry(String username, int wins, int losses) {
-            this(username,wins,losses,0);
+            this(username,wins,losses,0,0);
         }
         // Store the statistics and ranking points for one player
         public Entry(String username,int wins, int losses,int draws,int rankingPoints) {
@@ -51,11 +51,11 @@ public final class Leaderboard {
         List<Entry> entries = new ArrayList<>();
         for(String username : MatchHistory.players()) {
             PlayerStats stats = PlayerStats.load(username);
-            entries.add(new Entry(username,stats.wins(),stats.losses(),stats.draws(), RankingSystemload(username)));
+            entries.add(new Entry(username,stats.wins(),stats.losses(),stats.draws(), RankingSystem.load(username)));
         }
 
         // Sort by ranking points, then wins, win rate, and username
-        Collections.sort(entries, new Comparator<Entry<() {
+        Collections.sort(entries, new Comparator<Entry>() {
             @Override
             public int compare(Entry a, Entry b) {
                 int order = Integer.compare(b.rankingPoints, a.rankingPoints);
