@@ -22,7 +22,7 @@ public final class Leaderboard {
         public final int rankingPoints;
 
         public Entry(String username, int wins, int losses) {
-            this(username,wins,losses,0,);
+            this(username,wins,losses,0);
         }
         // Store the statistics and ranking points for one player
         public Entry(String username,int wins,int losses,int draws) {
