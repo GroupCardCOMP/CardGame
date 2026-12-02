@@ -19,7 +19,9 @@ public class GamePanel extends JPanel{
 
         mouseInputs = new MouseInputs(this);
         setPanelSize();
+        setFocusable(true);
         addMouseListener(mouseInputs);
+        addMouseListener(new java.awt.event.MouseAdapter() { { public void mousePressed(java.awt.event.MouseEvent e) { requestFocusInWindow();  }});
         addMouseMotionListener(mouseInputs);
         addKeyListener(new Keyboardinputs(this));
 
