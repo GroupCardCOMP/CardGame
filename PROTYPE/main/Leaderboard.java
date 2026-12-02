@@ -18,16 +18,24 @@ public final class Leaderboard {
         public final String username;
         public final int wins;
         public final int losses;
+        public final int draws;
+        public final int rankingPoints
 
         public Entry(String username, int wins, int losses) {
+            this(username,wins,losses,0);
+        }
+        // Store the statistics and ranking points for one player
+        public Entry(String username,int wins, int losses,int draws,int rankingPoints) {
+            this.rankingPoints = rankingPoints;
+            this.draws = draws;
             this.username = username;
-            this.wins = wins;
+            this.wins; = wins;
             this.losses = losses;
         }
 
         // Total number of completed matches
         public int games() {
-            return wins + losses;
+            return wins + losses + draws;
         }
 
         // Calculate the player's win percentage
@@ -40,71 +48,25 @@ public final class Leaderboard {
 
     // Read player records and calculate rankings
     public static List<Entry> topPlayers() throws IOException {
-
-        Path folder = Paths.get(
-            System.getProperty("user.home"),
-            "CardGameUsers"
-        );
-
         List<Entry> entries = new ArrayList<>();
-
-        // Return empty list if no match history exists
-        if (!Files.isDirectory(folder)) {
-            return entries;
+        for(String username : MatchHistory.players()) {
+            PlayerStats stats = PlayerStats.load(username);
+            entries.add(new Entry(username,stats.wins(),stats.losses(),stats.draws(), RankingSystemload(username)));
         }
 
-        try (Stream<Path> files = Files.list(folder)) {
-
-            for (Path file : (Iterable<Path>) files
-                    .filter(Files::isRegularFile)
-                    .filter(p -> p.getFileName()
-                        .toString()
-                        .endsWith("-matches.txt"))::iterator) {
-
-                String name = file.getFileName().toString();
-
-                String username = name.substring(
-                    0,
-                    name.length() - "-matches.txt".length()
-                );
-
-                if (!username.matches("[A-Za-z0-9_-]+")) {
-                    continue;
-                }
-
-                List<String> lines = Files.readAllLines(
-                    file,
-                    StandardCharsets.UTF_8
-                );
-
-                int wins = 0;
-                int losses = 0;
-                
-                //int wins = MatchHistory.wins(lines);
-                //int losses = MatchHistory.losses(lines);
-
-                entries.add(
-                    new Entry(username, wins, losses)
-                );
+        // Sort by ranking points, then wins, win rate, and username
+        Collections.sort(entries, new Comparator<Entry<() {
+            @Override
+            public int compare(Entry a, Entry b) {
+                int order = Integer.compare(b.rankingPoints, a.rankingPoints);
+                if (order != 0) return order;
+                order = Integer.compare(b.wins,a.wins);
+                if (order != 0) return order;
+                order = Double.compare(b.winRate(), a.winRate());
+                if(order != 0) return order;
+                return a.username.compareToIgnoreCase(b.username);
             }
-        }
-
-        // Sort by wins, then win rate, then username
-        entries.sort(
-            Comparator.comparingInt(
-                (Entry e) -> e.wins
-            ).reversed()
-            .thenComparing(
-                Comparator.comparingDouble(
-                    (Entry e) -> e.winRate()
-                ).reversed()
-            )
-            .thenComparing(
-                e -> e.username,
-                String.CASE_INSENSITIVE_ORDER
-            )
-        );
-
+        });
         return entries;
-    }
+    }        
 }
