@@ -144,6 +144,10 @@ public class Menu extends State implements Statemethods {
 
     @Override
     public void mouseReleased(MouseEvent e) {
+        if(game.getOptions().openFromMainMenu(e.getPoint())) {
+            resetButton();
+            return;
+        }
         for (int i = 0; i < buttons.length; i++) {
             MenuButton mb = buttons[i];
 
