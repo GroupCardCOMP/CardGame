@@ -19,7 +19,7 @@ public final class Leaderboard {
         public final int wins;
         public final int losses;
         public final int draws;
-        public final int rankingPoints
+        public final int rankingPoints;
 
         public Entry(String username, int wins, int losses) {
             this(username,wins,losses,0);
