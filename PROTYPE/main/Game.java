@@ -91,7 +91,6 @@ public class Game implements Runnable {
                     break;
                 case OPTIONS:
                     // Update options state
-                    options.draw(g);
                     break;
                 case QUIT:
                     default:
@@ -126,6 +125,7 @@ public class Game implements Runnable {
                     break;
                 case OPTIONS:
                     // Render options state
+                    options.draw(g);
                     break;
                 default:
                     // Render quit state
