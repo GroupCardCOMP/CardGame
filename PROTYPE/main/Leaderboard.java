@@ -29,7 +29,7 @@ public final class Leaderboard {
             this.rankingPoints = rankingPoints;
             this.draws = draws;
             this.username = username;
-            this.wins; = wins;
+            this.wins = wins;
             this.losses = losses;
         }
 
