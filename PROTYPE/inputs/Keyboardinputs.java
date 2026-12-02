@@ -15,6 +15,12 @@ public class Keyboardinputs implements KeyListener {
 
     @Override
     public void keyPressed(KeyEvent e) {
+        if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
+            if(Gamestate.state == Gamestate.OPTIONS) {
+                gamePanel.getGame().getOptions().escape();
+                return;
+            }
+        }
        switch (Gamestate.state) {
         case LOGIN:
             gamePanel.getGame().getLogin().keyPressed(e);
