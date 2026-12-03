@@ -9,9 +9,11 @@ import gamestates.Playing;
 import gamestates.Store;
 import gamestates.Trading;
 import java.awt.Graphics;
+import sound.Music;
 
 public class Game implements Runnable {
 
+    private final Music music = new Music();
     private titlePage titlepage;
     private GamePanel gamePanel;
     private Thread gameThread;
@@ -45,10 +47,13 @@ public class Game implements Runnable {
             initClasses();
 
             gamePanel = new GamePanel(this);
+            
             titlepage = new titlePage(gamePanel);
             gamePanel.requestFocus();
 
+            music.playMusic();
             startGameLoop();
+
         }
 
         private void initClasses() {
@@ -92,9 +97,12 @@ public class Game implements Runnable {
                 case OPTIONS:
                     // Update options state
                     break;
+                
                 case QUIT:
                     default:
-                        System.exit(0); // Exit the game
+                        music.stopMusic();
+                        System.exit(0);
+                // Exit the game
                     // Update quit state
                     break;
             }
