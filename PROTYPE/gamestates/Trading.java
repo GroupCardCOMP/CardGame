@@ -5,10 +5,12 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+
 import javax.swing.JOptionPane;
+
 import main.Game;
 import main.UserAccounts;
-import tradeserver.*;
+import tradeserver.CardTrade;
 import ui.BackButton;
 import ui.DisplayCollection;
 import ui.StartTrade;
@@ -158,6 +160,7 @@ public class Trading extends State implements Statemethods{
                     switch (i) {
                         case 0:
                             Gamestate.state = Gamestate.MENU;
+                            connected=false;
                             resetButtons();
                             return;
                     }
@@ -167,11 +170,14 @@ public class Trading extends State implements Statemethods{
         }
         
         for (int i = 0; i < trade.length; i++) {
-            /*if(connected){ //stops user from opening 2 trade panels. Dont allow trading with yourself. 
-                JOptionPane.showMessageDialog(null,"Already connected", "Connection", JOptionPane.OK_OPTION);
-                break;
-            }*/
             StartTrade mb = trade[i];
+            if (!isIn(e, mb)  && !mb.isMousePressed()) {
+                break;
+            }
+            if(connected){ //stops user from opening 2 trade panels. Dont allow trading with yourself. 
+                JOptionPane.showMessageDialog(null,"Already connected.\nPlease exit trade session pop-up.\nAnd go back to Menu to refresh trade attempt", "Connection", JOptionPane.OK_OPTION);
+                break;
+            }
             String[] options = {"Host (Player 1)", "Join (Player 2)"};// Pop-up dialog to choose Host (Player 1) or Client (Player 2)
             int choice = JOptionPane.showOptionDialog(null, "Select your role:", "Card Trader Setup",
                 JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
@@ -180,20 +186,16 @@ public class Trading extends State implements Statemethods{
             } catch(IOException a){
                 System.out.println("error");
             }
-            
-            if (isIn(e, mb) && mb.isMousePressed()) {
-                switch (i) {
-                    case 0: {
-                        if (choice == 0) { //calls CardTrade popup, become host
-                            new CardTrade(username, playerCards, playerDuplicates, true, "localhost", 5000);
-                            connected=true;
-                        } else if (choice == 1) { //calls CardTrade popup, join as 2nd player
-                            new CardTrade(username, playerCards, playerDuplicates, false, "localhost", 5000);
-                            connected=true;
-                        }
+            switch (i) {
+                case 0: {
+                    if (choice == 0) { //calls CardTrade popup, become host
+                        new CardTrade(username, playerCards, playerDuplicates, true, "localhost", 5000);
+                        connected=true;
+                    } else if (choice == 1) { //calls CardTrade popup, join as 2nd player
+                        new CardTrade(username, playerCards, playerDuplicates, false, "localhost", 5000);
+                        connected=true;
                     }
                 }
-                break;
             }
         }
         resetButtons();
@@ -217,6 +219,17 @@ public class Trading extends State implements Statemethods{
 
         for (BackButton mb : backButton) {
 
+            if (isIn(e, mb)) {
+                mb.setMouseOver(true);
+                break;
+            }
+        }
+
+        for (StartTrade mb : trade) {
+            mb.setMouseOver(false);
+        }
+
+        for (StartTrade mb : trade) {
             if (isIn(e, mb)) {
                 mb.setMouseOver(true);
                 break;
