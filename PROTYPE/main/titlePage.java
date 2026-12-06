@@ -2,6 +2,7 @@ package main;
 
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowFocusListener;
+
 import javax.swing.JFrame;
 
 public class titlePage {
@@ -13,9 +14,9 @@ public class titlePage {
 
         jframe.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         jframe.add(gamePanel);
-        jframe.setLocationRelativeTo(null);
-        jframe.setResizable(false);
+        jframe.setResizable(true);
         jframe.pack();
+        jframe.setLocationRelativeTo(null);
         jframe.setVisible(true); 
         jframe.addWindowFocusListener(new WindowFocusListener() {
             

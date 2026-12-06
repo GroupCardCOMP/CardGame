@@ -1,14 +1,17 @@
 package gamestates;
 
+import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+
 import javax.swing.JOptionPane;
+
 import main.Game;
 import main.UserAccounts;
-import tradeserver.*;
+import tradeserver.CardTrade;
 import ui.BackButton;
 import ui.DisplayCollection;
 import ui.StartTrade;
@@ -108,6 +111,7 @@ public class Trading extends State implements Statemethods{
             cards[i].draw(g,i);
         }
 
+        g.setColor(Color.white);
         String copies = "Copies of card: ";//add num copies
         int c = 250;
         int r = 180;

@@ -1,10 +1,12 @@
 package gamestates;
 
+import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+
 import main.Game;
 import main.UserAccounts;
 import ui.BackButton;
@@ -95,7 +97,7 @@ public class Collection extends State implements Statemethods{
             }
             cards[i].draw(g,i);
         }
-          
+        g.setColor(Color.white);
         String copies = "Copies of card: ";//add num copies
         int c = 250;
         int r = 180;

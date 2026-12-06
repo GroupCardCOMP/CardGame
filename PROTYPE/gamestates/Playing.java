@@ -13,7 +13,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+
 import javax.swing.JOptionPane;
+
 import main.Game;
 import main.UserAccounts;
 import ui.CardUI;
@@ -376,7 +378,7 @@ public class Playing extends State implements Statemethods {
                 stage = Stages.BOTH_DRAW;
                 break;
             case BOTH_DRAW:
-                BotDraw(botHand);
+                BotDraw(mediumBotDraw(botHand));
                 PlayerDraw(playerOneHand);
                 stage = Stages.EVALUATE;
                 break;

@@ -16,6 +16,7 @@ public class MouseInputs implements MouseListener, MouseMotionListener {
 
     @Override
     public void mouseClicked(MouseEvent e) {
+       e = gamePanel.toGameCoordinates(e);
        switch (Gamestate.state) {
         case MENU:
             gamePanel.getGame().getMenu().mouseClicked(e);
@@ -27,6 +28,7 @@ public class MouseInputs implements MouseListener, MouseMotionListener {
 
     @Override
     public void mousePressed(MouseEvent e) {
+        e = gamePanel.toGameCoordinates(e);
         switch (Gamestate.state) {
             case OPTIONS: gamePanel.getGame().getOptions().press(e);
                 break;
@@ -57,6 +59,7 @@ public class MouseInputs implements MouseListener, MouseMotionListener {
 
     @Override
     public void mouseReleased(MouseEvent e) {
+        e = gamePanel.toGameCoordinates(e);
         switch (Gamestate.state) {
             case OPTIONS: gamePanel.getGame().getOptions().click(e);
                 break;
@@ -105,6 +108,7 @@ public class MouseInputs implements MouseListener, MouseMotionListener {
 
     @Override
     public void mouseMoved(MouseEvent e) {
+        e = gamePanel.toGameCoordinates(e);
         switch (Gamestate.state) {
             case OPTIONS: gamePanel.getGame().getOptions().move(e);
                 break;
