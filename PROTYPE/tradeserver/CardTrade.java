@@ -56,7 +56,7 @@ public class CardTrade extends JFrame {
                 cardnames[i]=null;
                 continue;
             }
-            cardnames[i] = (i+1)+" Index, Duplicates: "+dupes[i];
+            cardnames[i] = (i+1)+" Card, Duplicates: "+dupes[i];
         }
 
         setupGUI();
@@ -281,6 +281,13 @@ public class CardTrade extends JFrame {
                         JOptionPane.INFORMATION_MESSAGE);
 
                 // Reset UI for next trade
+                 for (int i=0; i<myCards.length;i++) {
+                    if (myCards[i]==0) {
+                        cardnames[i]=null;
+                        continue;
+                    }
+                    cardnames[i] = (i+1)+" Card, Duplicates: "+dupes[i];
+                }
                 myCardDropdown.setModel(new DefaultComboBoxModel<>(cardnames));
                 myCurrentOffer = null;
                 theirCurrentOffer = null;

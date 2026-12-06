@@ -25,3 +25,7 @@ tasks.named('compileJava') {
         }
     }
 }
+
+tasks.named('jar') {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
