@@ -1,10 +1,14 @@
 package ui;
 
-import gamestates.Gamestate;
 import java.awt.Graphics;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
-import static utilz.Constants.UI.Buttons.*;
+
+import gamestates.Gamestate;
+import static utilz.Constants.UI.Buttons.B_HEIGHT;
+import static utilz.Constants.UI.Buttons.B_HEIGHT_DEFAULT;
+import static utilz.Constants.UI.Buttons.B_WIDTH;
+import static utilz.Constants.UI.Buttons.B_WIDTH_DEFAULT;
 import utilz.LoadSave;
 
 public class StartTrade {
@@ -26,36 +30,6 @@ public class StartTrade {
         this.state = state;
         loadImgs();
         initBounds();
-    }
-
-    public StartTrade(
-        int xPos, int yPos, int rowIndex,
-        Gamestate state, int width, int height
-    ) {
-        this.xPos = xPos;
-        this.yPos = yPos;
-        this.rowIndex = rowIndex;
-        this.state = state;
-        this.themed = true;
-        this.xOffsetCenter = width / 2;
-
-        this.bounds = new Rectangle(
-            xPos - width / 2, yPos, width, height
-        );
-
-        this.imgs = new BufferedImage[3];
-
-        imgs[0] = LoadSave.GetSpriteAtlas( //temporary images
-            "res/login_button_" + rowIndex + ".png"
-        );
-
-        imgs[1] = LoadSave.GetSpriteAtlas(
-            "res/login_button_" + rowIndex + "_hover.png"
-        );
-
-        imgs[2] = LoadSave.GetSpriteAtlas(
-            "res/login_button_" + rowIndex + "_pressed.png"
-        );
     }
 
     private void initBounds() {

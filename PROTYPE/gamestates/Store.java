@@ -12,6 +12,7 @@ import java.io.IOException;
 import main.Game;
 import main.UserAccounts;
 import utilz.LoadSave;
+import utilz.CardImages;
 
 public class Store extends State implements Statemethods {
     private static final int PACK_PRICE = 50;
@@ -22,6 +23,7 @@ public class Store extends State implements Statemethods {
     private final Rectangle backBounds = area(380, 1105, 820, 1215);
     private boolean buyHover, buyPressed, backHover, backPressed;
     private int[] lastPack;
+    private BufferedImage[] lastPackImages;
     private String status = "";
 
     public Store(Game game) {
@@ -124,19 +126,63 @@ String playerName = "Player: " + UserAccounts.getCurrentUser();
         }
 
         // Show purchased card IDs over the four question-mark slots.
-        if (lastPack != null) {
-            for (int i = 0; i < Math.min(4, lastPack.length); i++) {
-                Rectangle slot = area(237 + i * 187, 840, 378 + i * 187, 1010);
-                g.setColor(new Color(4, 23, 65, 245));
-                g.fillRect(slot.x + 3, slot.y + 3, slot.width - 6, slot.height - 6);
-                g.setColor(new Color(104, 190, 255));
-                g.drawRect(slot.x + 3, slot.y + 3, slot.width - 6, slot.height - 6);
-                g.setColor(Color.WHITE);
-                g.setFont(new Font(Font.MONOSPACED, Font.BOLD, Math.max(13, Game.GAME_HEIGHT / 40)));
-                centered(g, "CARD", slot.x + slot.width / 2, slot.y + slot.height / 2 - 5);
-                centered(g, "#" + (lastPack[i] + 1), slot.x + slot.width / 2, slot.y + slot.height / 2 + 24);
-            }
+        // This show card images 
+if (lastPack != null) {
+    for (int i = 0; i < Math.min(4, lastPack.length); i++) {
+        Rectangle slot = area(
+            237 + i * 187, 840,
+            378 + i * 187, 1010
+        );
+
+        g.setColor(new Color(4, 23, 65, 245));
+        g.fillRect(slot.x + 3, slot.y + 3,
+                   slot.width - 6, slot.height - 6);
+
+        g.setColor(new Color(104, 190, 255));
+        g.drawRect(slot.x + 3, slot.y + 3,
+                   slot.width - 6, slot.height - 6);
+
+        BufferedImage card = lastPackImages[i];
+
+        if (card != null) {
+            int availableWidth = Math.max(1, slot.width - 8);
+            int availableHeight = Math.max(1, slot.height - 8);
+
+            double scale = Math.min(
+                (double) availableWidth / card.getWidth(),
+                (double) availableHeight / card.getHeight()
+            );
+
+            int width = Math.max(1,
+                (int) Math.round(card.getWidth() * scale));
+
+            int height = Math.max(1,
+                (int) Math.round(card.getHeight() * scale));
+
+            g.drawImage(
+                card,
+                slot.x + (slot.width - width) / 2,
+                slot.y + (slot.height - height) / 2,
+                width,
+                height,
+                null
+            );
+        } else {
+            // Display card number if image cannot be decoded
+            g.setColor(Color.WHITE);
+            g.setFont(new Font(Font.MONOSPACED, Font.BOLD,
+                      Math.max(13, Game.GAME_HEIGHT / 40)));
+
+            centered(g, "CARD",
+                     slot.x + slot.width / 2,
+                     slot.y + slot.height / 2 - 5);
+
+            centered(g, "#" + (lastPack[i] + 1),
+                     slot.x + slot.width / 2,
+                     slot.y + slot.height / 2 + 24);
         }
+    }
+}
         if (!status.isEmpty()) {
             Rectangle msg = area(205, 1045, 975, 1086);
             g.setColor(new Color(2, 15, 43, 235));
@@ -165,7 +211,16 @@ String playerName = "Player: " + UserAccounts.getCurrentUser();
                 status = "Log in before buying cards.";
             } else {
                 try {
-                    lastPack = UserAccounts.buyCardPack(username, PACK_PRICE);
+                    int[] purchased = UserAccounts.buyCardPack(username, PACK_PRICE);
+
+                    BufferedImage[] images = new BufferedImage[purchased.length];
+
+                    for (int i = 0; i < purchased.length; i++) {    
+                    images[i] = CardImages.GetSpriteAtlas(purchased[i]);
+}
+
+                    lastPackImages = images;
+                    lastPack = purchased;
                     game.getMenu().loadUserData();
                     status = "Purchased! Four cards saved to your collection.";
                 } catch (IllegalStateException ex) {
