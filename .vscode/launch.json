@@ -8,6 +8,13 @@
             "type": "java",
             "name": "MainClass",
             "request": "launch",
+            "mainClass": "main.MainClass",
+            "projectName": "CardGame"
+        },
+        {
+            "type": "java",
+            "name": "MainClass",
+            "request": "launch",
             "mainClass": "MainClass",
             "projectName": "CardGame_d682ddf"
         },
