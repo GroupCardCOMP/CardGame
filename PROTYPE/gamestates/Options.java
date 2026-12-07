@@ -95,6 +95,16 @@ public class Options {
     private static final Color[] RANK={
         new Color(204,145,100),new Color(190,205,225),new Color(245,200,85),new Color(90,220,190),new Color(100,175,255),new Color(195,135,255),new Color(255,125,125),new Color(255,215,110)
     };
+        private static final BufferedImage[] rankImages = {
+        LoadSave.GetSpriteAtlas("res/ranks/bronze.jpg"),
+        LoadSave.GetSpriteAtlas("res/ranks/silver.jpg"),
+        LoadSave.GetSpriteAtlas("res/ranks/gold.jpg"),
+        LoadSave.GetSpriteAtlas("res/ranks/platinum.jpg"),
+        LoadSave.GetSpriteAtlas("res/ranks/diamond.jpg"),
+        LoadSave.GetSpriteAtlas("res/ranks/master.jpg"),
+        LoadSave.GetSpriteAtlas("res/ranks/grandmaster.jpg"),
+        LoadSave.GetSpriteAtlas("res/ranks/legend.jpg")
+    };
     private int cx() { return Game.GAME_WIDTH/2; }
     private int count() { return page.equals("Leaderboard")?leaders.size():rows.size(); }
     private int tier() { return RankingSystem.index(rp); }
@@ -310,17 +320,8 @@ public class Options {
         int t=tier();
         Color c=RANK[t];
         mid(g,user,cx(),180,23,MUTED,true);
-        int[] xx={
-            cx(),cx()+65,cx()+50,cx(),cx()-50,cx()-65
-        };
-        int[] yy={
-            195,230,300,330,300,230
-        };
-        g.setColor(c.darker());
-        g.fillPolygon(xx,yy,6);
-        g.setColor(c);
-        g.drawPolygon(xx,yy,6);
-        mid(g,"◆",cx(),280,64,c,true);
+        //Draw the current ranking image
+        g.drawImage(rankImages[t], cx()-75,185,150,150,null);
         mid(g,RankingSystem.tierName(t).toUpperCase(Locale.ROOT),cx(),370,36,c,true);
         mid(g,rp+" RP",cx(),410,30,INK,true);
         bar(g,x+180,435,700,t==7?1:(double)(rp-RankingSystem.minimum(t))/(RankingSystem.minimum(t+1)-RankingSystem.minimum(t)),c);
