@@ -214,7 +214,7 @@ public class Options {
     private void history(Graphics g,int x) {
         label(g,"PLAYER  /  "+user,x+28,178,20,MUTED,true);
         String[] heads={
-            "MATCH","DATE (UTC)","TIME (UTC)","RESULT"
+            "MATCH","DATE","TIME (LOCAL)","RESULT"
         };
         int[] pos={
             30,190,490,800
@@ -227,7 +227,7 @@ public class Options {
             String result=p[p.length-1];
             String date="—",time="—";
             try{
-                java.time.OffsetDateTime t=java.time.Instant.parse(p[0]).atOffset(java.time.ZoneOffset.UTC);
+                java.time.ZonedDateTime t = java.time.Instant.parse(p[0]).atZone(java.time.ZoneID.systemDefault());
                 date=t.format(java.time.format.DateTimeFormatter.ofPattern("MMM dd, yyyy",Locale.US));
                 time=t.format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a",Locale.US));
             }
